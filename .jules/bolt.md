@@ -1,0 +1,3 @@
+## 2025-02-18 - [Dictionary Optimizations in Tokenizer Utils]
+**Learning:** In `check_tokenizer`, iterating over a large dictionary involved creating intermediate dictionaries and converting all values to strings eagerly. Sorting items directly and lazily converting/extracting values only when needed avoids O(N) allocation and conversion in the common case where the check passes.
+**Action:** Always check if eager transformations on large collections are necessary, especially if the subsequent operation is an early return or a check that often passes. Use `sorted(dict.items())` instead of creating new dictionaries if you just need to iterate in order.

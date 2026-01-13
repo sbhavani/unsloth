@@ -768,16 +768,13 @@ def check_tokenizer(
 
     max_embedding_size = model.model.embed_tokens.weight.shape[0]
     added_tokens_fast = tokenizer.added_tokens_decoder
-    added_tokens_fast = {
-        index: str(value) for index, value in added_tokens_fast.items()
-    }
-    sorted_keys = sorted(added_tokens_fast)
-    added_tokens_fast = {key: added_tokens_fast[key] for key in sorted_keys}
+    # Sort by index
+    sorted_items = sorted(added_tokens_fast.items(), key = lambda x: x[0])
 
-    for j, index in enumerate(added_tokens_fast.keys()):
+    for j, (index, value) in enumerate(sorted_items):
         if index >= max_embedding_size:
-            bad_indices = list(added_tokens_fast.keys())[j:]
-            bad_tokens = list(added_tokens_fast.values())[j:]
+            bad_indices = [x[0] for x in sorted_items[j:]]
+            bad_tokens = [str(x[1]) for x in sorted_items[j:]]
             if not _reload:
                 # Try removing the token
                 added_tokens = [str(x) for x in tokenizer.added_tokens_decoder.values()]
