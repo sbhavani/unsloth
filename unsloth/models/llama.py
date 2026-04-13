@@ -1806,20 +1806,23 @@ class LlamaExtendedRotaryEmbedding(torch.nn.Module):
 
         low_freq_wavelen = old_context_len / low_freq_factor
         high_freq_wavelen = old_context_len / high_freq_factor
-        new_freqs = []
-        for freq in freqs:
-            wavelen = 2 * math.pi / freq
-            if wavelen < high_freq_wavelen:
-                new_freqs.append(freq)
-            elif wavelen > low_freq_wavelen:
-                new_freqs.append(freq / scale_factor)
-            else:
-                assert low_freq_wavelen != high_freq_wavelen
-                smooth = (old_context_len / wavelen - low_freq_factor) / (
-                    high_freq_factor - low_freq_factor
-                )
-                new_freqs.append((1 - smooth) * freq / scale_factor + smooth * freq)
-        return torch.tensor(new_freqs, dtype = freqs.dtype, device = freqs.device)
+
+        wavelen = 2 * math.pi / freqs
+
+        smooth = (old_context_len / wavelen - low_freq_factor) / (
+            high_freq_factor - low_freq_factor
+        )
+
+        new_freqs = torch.where(
+            wavelen < high_freq_wavelen,
+            freqs,
+            torch.where(
+                wavelen > low_freq_wavelen,
+                freqs / scale_factor,
+                (1 - smooth) * freqs / scale_factor + smooth * freqs
+            )
+        )
+        return new_freqs
 
 
 class LongRopeRotaryEmbedding(torch.nn.Module):
